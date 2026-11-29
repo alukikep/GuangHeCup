@@ -9,7 +9,31 @@
 - **样板场景**可用来查看室内背景、地面、实体平台和摆件。此前只验证了编辑器行为、背景边界和地面/平台碰撞，尚未做带玩家控制器的完整试玩。 [IndoorMapSample.unity](../Assets/Scenes/IndoorMapSample.unity)
 - **战斗模块**已有 Git 提交 `b8ff848`，实现与部分用例位于 [Game.Combat](../Assets/Scripts/Game/Combat) 和 [Combat 测试](../Assets/Tests/Game/Combat)。本次补录未重跑战斗测试。
 
+- **房间镜头**已在独立验收场景接入。正交镜头在房间内平滑跟随，进入相邻房间时切换，并按视口比例和房间大小限制取景。 [验收场景](../Assets/Scenes/CameraRoomTest.unity)
+
+- **房间重置**目前提供 [IRoomResettable](../Assets/Scripts/Game/Level/Runtime/IRoomResettable.cs) 接口和 [PlayerRoomTracker](../Assets/Scripts/Game/Level/Runtime/PlayerRoomTracker.cs) 的切房通知。重置调用与敌人、机关行为待接入。
+
 ## 实现记录
+
+### 2026-11-29 · 房间重置收回到接口
+
+- 保留房间切换通知，新增 IRoomResettable.ResetRoom 接口。移除刷怪与机关原型及其验收场景，撤回原型对敌人脚本和程序集引用的改动。
+- **验证**Unity 刷新重编译后控制台无错误，敌人目录和 Game.Level.asmdef 在 Git 中无差异。待其他模块就绪后再接入重置调用。
+
+### 2026-11-29 · 房间重置与机关状态原型（已撤回）
+
+- 新增 [PlayerRoomTracker](../Assets/Scripts/Game/Level/Runtime/PlayerRoomTracker.cs)，通过 MapRoom.Bounds 通知房间切换，镜头复用同一判定。短暂离开房间范围时沿用最后所在房间。
+- 新增 RoomEncounter，首次进房和回房时按出生点新建敌人。离房时停用并销毁本轮敌人、投射物和掉落。现有敌人用可选父节点把临时对象归入本轮遭遇。
+- 新增 RoomSwitch 和 RoomResetTest.unity。Play 后在左房点击 Activate switch 和 Defeat room enemy，按 D 到右房、按 A 返回，观察门保持打开而弓兵满血刷新。
+- **验证**Unity 编译后无报错。Play Mode 检查了首次生成、短暂出界、共享边界和连续三次回房。确认门保持开启、每次仅有一只满血弓兵从出生点生成，并在销毁处理完成后只剩一个当前遭遇节点及零个旧投射物或掉落。通过的复验中控制台无错误或警告。
+- **待验收**键盘往返与按钮的手动试玩。机关状态目前随场景实例保存。
+
+### 2026-11-29 · 房间内镜头跟随
+
+- 新增 [RoomCameraFollow.cs](../Assets/Scripts/Game/Level/Runtime/CameraRig/RoomCameraFollow.cs)，按玩家位置读取运行时的 MapRoom.Bounds，在 LateUpdate 平滑跟随。进入新房时直接切换，离开所有房间时保持上个房间的取景。视口过大时缩小正交尺寸以适配房间。
+- 从室内样板复制 [CameraRoomTest.unity](../Assets/Scenes/CameraRoomTest.unity)，复用玩家和两间相邻房间。相机正交尺寸上限设为 2.1，便于观察宽房中的平移。打开场景后按 Play，用 A/D 往返两房，用 W 跳跃。
+- **验证**Unity 重编译后控制台无报错。Play Mode 直接驱动 PlayerMotor，确认宽房平移、进入窄房、返回宽房；在 16:9、4:3、21:9、9:16 下共检查 32 个房间角落取景，还检查了共享边界与出界保持。测试后控制台无错误或警告。
+- **待验收**用键盘试玩确认实际构图和过房切镜手感。
 
 ### 2026-11-28 · 修复合并后的战斗契约重名
 
