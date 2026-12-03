@@ -349,11 +349,10 @@ MonoBehaviour:
   chargeCooldownMax: 2.6
   animator: {fileID: 9153584021938142506}
   spriteRenderer: {fileID: 6965159552843505608}
-  alertIconSprite: {fileID: 21300000, guid: 1e375ce9c229f49ec96c6d3bfd8b9325, type: 3}
-  questionIconSprite: {fileID: 21300000, guid: d2d0311836bca4098a161dcac03dd39c, type: 3}
   whiteSprite: {fileID: 21300000, guid: ff7e91affb9204c4583b63f92b58344b, type: 3}
   sparkSprite: {fileID: 21300000, guid: 2f9213567592e4666bc0bd797bfc04d7, type: 3}
   dustSprite: {fileID: 21300000, guid: d736c68162a2b437182783ed6283374f, type: 3}
+  parryMarkSprite: {fileID: 21300000, guid: bef967b565d9a472d96f4ff493260a5f, type: 3}
   shadow: {fileID: 0}
 --- !u!114 &5040374056543096262
 MonoBehaviour:

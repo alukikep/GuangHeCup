@@ -155,11 +155,10 @@ namespace Ashfall.Tools
             EnemyWarden warden = go.AddComponent<EnemyWarden>();
             warden.animator = anim;
             warden.spriteRenderer = sr;
-            warden.alertIconSprite = AshfallArt.LoadSprite("FX/fx_alert.png");
-            warden.questionIconSprite = AshfallArt.LoadSprite("FX/fx_question.png");
             warden.whiteSprite = AshfallArt.LoadSprite("FX/fx_white.png");
             warden.sparkSprite = AshfallArt.LoadSprite("FX/fx_spark.png");
             warden.dustSprite = AshfallArt.LoadSprite("FX/fx_dust.png");
+            warden.parryMarkSprite = AshfallArt.LoadSprite("UI/ui_parry_mark.png");
             warden.patrolLeft = patrolLeft;
             warden.patrolRight = patrolRight;
 
@@ -396,16 +395,6 @@ namespace Ashfall.Tools
             wheelName.rectTransform.anchoredPosition = new Vector2(0f, 52f);
             wheelGo.SetActive(false);
 
-            // ---- perfect-block timing ring (around the defense key)
-            RectTransform defenseRoot = (RectTransform)hudCanvasGo.transform.Find("DefenseButton");
-            RectTransform ringRt = NewRect("PerfectRing", defenseRoot);
-            Place(ringRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(44f, 44f));
-            Image perfectRing = ringRt.gameObject.AddComponent<Image>();
-            perfectRing.sprite = AshfallArt.LoadSprite("UI/ui_perfect_ring.png");
-            perfectRing.color = new Color(0.55f, 0.85f, 1f, 0f);
-            perfectRing.raycastTarget = false;
-
             // ---- 100-rage direction choice (2s)
             GameObject transitionRoot = new GameObject("TransitionPrompt", typeof(RectTransform));
             transitionRoot.transform.SetParent(hudCanvasGo.transform, false);
@@ -485,7 +474,6 @@ namespace Ashfall.Tools
             hud.transitionAttackToDefense = attackToDefenseFrames;
             hud.transitionDefenseToAttack = defenseToAttackFrames;
             hud.transitionFps = 24f;
-            hud.perfectRing = perfectRing;
             hud.transitionPrompt = transitionRoot;
             hud.transitionTimerText = transitionTimer;
             hud.deathGroup = deathGroup;

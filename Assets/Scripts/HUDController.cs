@@ -55,7 +55,6 @@ namespace Ashfall
         public PixelText wheelName;
 
         [Header("Perfect block / direction choice")]
-        public Image perfectRing;
         public GameObject transitionPrompt;
         public PixelText transitionTimerText;
 
@@ -88,7 +87,6 @@ namespace Ashfall
             if (enemy == null) enemy = FindObjectOfType<EnemyWarden>();
             if (deathGroup != null) deathGroup.alpha = 0f;
             if (transitionPrompt != null) transitionPrompt.SetActive(false);
-            if (perfectRing != null) perfectRing.color = new Color(0.55f, 0.85f, 1f, 0f);
             if (stanceTransitionImage != null) stanceTransitionImage.enabled = false;
             if (weaponWheel != null) weaponWheel.SetActive(false);
             HideStanceEdges();
@@ -121,7 +119,6 @@ namespace Ashfall
             {
                 if (transitionPrompt != null) transitionPrompt.SetActive(false);
                 HideStanceEdges();
-                HidePerfectRing();
                 return;
             }
 
@@ -148,22 +145,6 @@ namespace Ashfall
 
             // The defense U-band stays lit at full rage while the four-direction choice is open.
             UpdateStanceEdges(attack, defense || transition);
-
-            HidePerfectRing();
-            if (defense)
-            {
-                float t = combat.NearestMeleeTimeToHit();
-                if (t > 0f && t <= 0.6f)
-                {
-                    float size = t >= 0.5f ? 120f : Mathf.Lerp(44f, 120f, Mathf.InverseLerp(combat.PerfectWindow, 0.5f, t));
-                    RectTransform rt = perfectRing.rectTransform;
-                    rt.sizeDelta = new Vector2(size, size);
-                    bool window = t <= combat.PerfectWindow;
-                    perfectRing.color = window
-                        ? new Color(1f, 0.9f, 0.55f, 0.95f)
-                        : new Color(0.55f, 0.85f, 1f, 0.8f);
-                }
-            }
 
             Color activeAttack = new Color(1f, 0.24f, 0.26f, 1f);
             Color activeDefense = new Color(0.3f, 0.66f, 1f, 1f);
@@ -385,11 +366,6 @@ namespace Ashfall
                 stanceTransitionImage.enabled = true;
                 stanceTransitionImage.sprite = transitionFrames[index];
             }
-        }
-
-        private void HidePerfectRing()
-        {
-            if (perfectRing != null) perfectRing.color = new Color(0.55f, 0.85f, 1f, 0f);
         }
     }
 }

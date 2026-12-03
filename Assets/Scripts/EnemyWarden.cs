@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Ashfall
 {
@@ -57,11 +58,10 @@ namespace Ashfall
         [Header("References")]
         public SpriteAnimator animator;
         public SpriteRenderer spriteRenderer;
-        public Sprite alertIconSprite;
-        public Sprite questionIconSprite;
         public Sprite whiteSprite;
         public Sprite sparkSprite;
         public Sprite dustSprite;
+        public Sprite parryMarkSprite;
         public Transform shadow;
 
         private Rigidbody2D rb;
@@ -80,6 +80,8 @@ namespace Ashfall
         private bool searchFallback;
 
         private float aggroTimer;
+        private GameObject parryMark;
+        private Image parryFill;
         private Vector2 lastSeen;
         private float attackTimer;
         private float attackElapsed;
@@ -101,7 +103,6 @@ namespace Ashfall
         private bool dead;
         private Vector2 spawnPosition;
 
-        private SpriteRenderer icon;
         private Transform healthBar;
         private Transform healthFill;
         private const float HealthBarWidth = 2.0f;
@@ -180,6 +181,7 @@ namespace Ashfall
         {
             player = FindObjectOfType<PlayerController>();
             CreateAlertIcon();
+            CreateParryMark();
             SetState(WardenState.Patrol, true);
         }
 
@@ -855,7 +857,6 @@ namespace Ashfall
             rb.simulated = false;
             if (body != null) body.enabled = false;
             if (animator != null) animator.Play("death", true);
-            if (icon != null) icon.enabled = false;
             if (GameManager.I != null)
             {
                 GameManager.I.HitStop(0.11f);
@@ -890,7 +891,6 @@ namespace Ashfall
             CancelCharge();
             chargeCooldown = UnityEngine.Random.Range(1.2f, 2.5f);
             hurtTimer = 0f;
-            if (icon != null) icon.enabled = false;
         }
 
         /// <summary>Optional hard aggro used by debug tooling.</summary>
@@ -904,17 +904,6 @@ namespace Ashfall
         // ------------------------------------------------------------------ visuals
         private void CreateAlertIcon()
         {
-            if (icon == null && alertIconSprite != null)
-            {
-                GameObject iconGo = new GameObject("StateIcon");
-                iconGo.transform.SetParent(transform, false);
-                iconGo.transform.localPosition = new Vector3(0f, 3.15f, 0f);
-                icon = iconGo.AddComponent<SpriteRenderer>();
-                icon.sprite = alertIconSprite;
-                icon.sortingOrder = 18;
-                icon.enabled = false;
-            }
-
             if (healthBar == null && whiteSprite != null)
             {
                 GameObject barGo = new GameObject("HealthBar");
@@ -941,8 +930,69 @@ namespace Ashfall
             }
         }
 
+        private void CreateParryMark()
+        {
+            if (parryMarkSprite == null) return;
+            parryMark = new GameObject("ParryMark", typeof(RectTransform), typeof(Canvas));
+            parryMark.transform.SetParent(transform, false);
+            parryMark.transform.localPosition = new Vector3(0f, 3.25f, 0f);
+            parryMark.transform.localScale = Vector3.one * 0.1f;
+            Canvas canvas = parryMark.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 23;
+            RectTransform root = parryMark.GetComponent<RectTransform>();
+            root.sizeDelta = new Vector2(16f, 24f);
+
+            GameObject baseGo = new GameObject("Base", typeof(RectTransform), typeof(Image));
+            baseGo.transform.SetParent(parryMark.transform, false);
+            RectTransform baseRt = baseGo.GetComponent<RectTransform>();
+            baseRt.anchorMin = Vector2.zero;
+            baseRt.anchorMax = Vector2.one;
+            baseRt.offsetMin = Vector2.zero;
+            baseRt.offsetMax = Vector2.zero;
+            Image baseImage = baseGo.GetComponent<Image>();
+            baseImage.sprite = parryMarkSprite;
+            baseImage.color = new Color(0.82f, 0.84f, 0.9f, 1f);
+            baseImage.raycastTarget = false;
+
+            GameObject fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(parryMark.transform, false);
+            RectTransform fillRt = fillGo.GetComponent<RectTransform>();
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = Vector2.one;
+            fillRt.offsetMin = Vector2.zero;
+            fillRt.offsetMax = Vector2.zero;
+            parryFill = fillGo.GetComponent<Image>();
+            parryFill.sprite = parryMarkSprite;
+            parryFill.type = Image.Type.Filled;
+            parryFill.fillMethod = Image.FillMethod.Vertical;
+            parryFill.fillOrigin = (int)Image.OriginVertical.Bottom;
+            parryFill.fillAmount = 0f;
+            parryFill.color = new Color(1f, 0.58f, 0.1f, 1f);
+            parryFill.raycastTarget = false;
+
+            parryMark.SetActive(false);
+        }
+
+        private void UpdateParryMark()
+        {
+            if (parryMark == null || parryFill == null) return;
+            CombatStanceManager manager = CombatStanceManager.Instance;
+            float t = MeleeTimeToHit;
+            bool show = !dead && manager != null && manager.Stance == CombatStance.Defense &&
+                        t > 0f && t <= 0.6f;
+            parryMark.SetActive(show);
+            if (!show) return;
+
+            float perfect = Mathf.Max(0.01f, manager.PerfectWindow);
+            float progress = t <= perfect ? 1f : Mathf.InverseLerp(0.6f, perfect, t);
+            parryFill.fillAmount = Mathf.Clamp01(progress);
+        }
+
         private void UpdateVisuals()
         {
+            UpdateParryMark();
+
             if (healthBar != null)
             {
                 healthBar.gameObject.SetActive(!dead);
@@ -952,17 +1002,6 @@ namespace Ashfall
                     healthFill.localScale = new Vector3(HealthBarScale * ratio, 0.36f, 1f);
                     healthFill.localPosition = new Vector3(-HealthBarWidth * 0.5f + HealthBarWidth * ratio * 0.5f, 0f, 0f);
                 }
-            }
-
-            if (icon == null) return;
-            bool show = state == WardenState.Alert || state == WardenState.Search || state == WardenState.Charge;
-            icon.enabled = show;
-            if (show)
-            {
-                icon.sprite = state == WardenState.Search ? questionIconSprite : alertIconSprite;
-                icon.color = state == WardenState.Search ? new Color(0.95f, 0.88f, 0.55f, 0.95f) : new Color(1f, 0.86f, 0.35f, 1f);
-                float bob = Mathf.Sin(Time.time * 5f) * 0.12f;
-                icon.transform.localPosition = new Vector3(0f, 3.15f + bob, 0f);
             }
         }
 
