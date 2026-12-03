@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41a02264629e44c3eaa6d508ec1ca89f, type: 3}
+  m_Name: HudLayout
+  m_EditorClassIdentifier: 
+  attackButtonPosition: {x: 70, y: 28}
+  weaponSwitchPosition: {x: 10, y: 10}
+  defenseButtonPosition: {x: -70, y: 30}
+  weaponWheelPosition: {x: 92, y: 50}
+  linkAttackDefense: 1
+  wheelFollowsAttack: 1
