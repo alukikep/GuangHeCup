@@ -122,9 +122,29 @@ namespace Ashfall
         {
             get
             {
-                if (dead || state != WardenState.Chase || attackTimer <= 0f || attackHitDone) return -1f;
-                float t = attackWindup - attackElapsed;
-                return t > 0f ? t : -1f;
+                if (dead) return -1f;
+
+                if (state == WardenState.Chase)
+                {
+                    if (attackTimer <= 0f || attackHitDone) return -1f;
+                    float t = attackWindup - attackElapsed;
+                    return t > 0f ? t : -1f;
+                }
+
+                // Charge attacks are also parryable: estimate the time until the
+                // dash reaches melee range (x distance only, matching the hit test).
+                if (state == WardenState.Charge)
+                {
+                    if (chargeHitDone || player == null) return -1f;
+                    if (chargePhase != ChargePhase.Windup && chargePhase != ChargePhase.Dash) return -1f;
+                    float speed = Mathf.Max(0.01f,
+                        chargeSpeed * Mathf.Max(0.01f, CombatStanceManager.EnemyMoveSpeedScale));
+                    float dist = Mathf.Abs(player.transform.position.x - transform.position.x);
+                    float travel = Mathf.Max(0f, dist - 1.0f) / speed;
+                    return chargePhase == ChargePhase.Windup ? chargeTimer + travel : travel;
+                }
+
+                return -1f;
             }
         }
         public bool IsMeleeAttackIncoming => MeleeTimeToHit > 0f;
